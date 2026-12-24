@@ -1,4 +1,4 @@
-const canvas=document.querySelector('canvas');
+const canvas=document.querySelector('.incident canvas');
 if(canvas){
  const ctx=canvas.getContext('2d'),pts=Array.from({length:83},(_,i)=>{const y=1-i/41,r=Math.sqrt(1-y*y);return [r*Math.cos(i*2.4),y,r*Math.sin(i*2.4)]});
  function draw(t){
