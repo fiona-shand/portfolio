@@ -52,3 +52,4 @@ header{padding-bottom:clamp(38px,4vw,65px)}
 .globe{background:#f1f2f4;border-radius:7px;padding:6% 6% 3%;text-align:center}.globe canvas{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y}.globe canvas:active{cursor:grabbing}.globe output{display:block;min-height:1.6em;margin-top:6px}
 .places h3{font-size:15px;font-weight:400;color:#626262;margin:22px 0 9px}.places h3:first-child{margin-top:0}.places div{display:flex;flex-wrap:wrap;gap:8px}.places button{background:#f1f2f4;color:#222;font-size:15px;padding:7px 13px}.places button:hover{background:#e6e7eb}.places button[aria-pressed=true]{background:#ffc3de}
 @media(max-width:900px){.atlas{grid-template-columns:1fr;gap:26px}.globe{max-width:560px;width:100%}}
+.detail .art.portrait{aspect-ratio:4/5}.detail .art.portrait img{object-position:50% 100%}.detail .art.snackables{aspect-ratio:1.78}
