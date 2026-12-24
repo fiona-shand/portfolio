@@ -3,8 +3,7 @@ import {feature} from 'topojson-client'
 
 const canvas = document.querySelector('.globe canvas')
 const label = document.querySelector('.globe output')
-const buttons = [...document.querySelectorAll('.places button')]
-const places = buttons.map(b => ({b, name: b.textContent, at: [+b.dataset.lon, +b.dataset.lat]}))
+const places = JSON.parse(canvas.dataset.places).map(([name, lon, lat]) => ({name, at: [lon, lat]}))
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const ctx = canvas.getContext('2d')
 const projection = geoOrthographic().clipAngle(90).precision(.4)
@@ -51,20 +50,29 @@ const tilt = lat => Math.max(-65, Math.min(65, lat))
 
 function choose(p) {
   spinning = false; chosen = p
-  for (const q of places) q.b.setAttribute('aria-pressed', q === p)
   label.textContent = p.name
   target = [-p.at[0], tilt(-p.at[1])]
   wake()
 }
-for (const p of places) p.b.onclick = () => choose(p)
 
 let from, moved
+function nearest(e) {
+  const box = canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top
+  const near = places.filter(p => geoDistance(p.at, [-view[0], -view[1]]) < 1.5)
+    .map(p => [Math.hypot(projection(p.at)[0] - x, projection(p.at)[1] - y), p]).sort((a, b) => a[0] - b[0])[0]
+  return near && near[0] < (e.pointerType === 'mouse' ? 10 : 20) ? near[1] : null
+}
+const say = p => { label.textContent = (p || chosen)?.name || '\u00a0' }
 canvas.onpointerdown = e => {
   canvas.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY, ...view]; moved = 0
   dragging = true; spinning = false; target = null
 }
 canvas.onpointermove = e => {
-  if (!dragging) return
+  if (!dragging) {
+    const p = e.pointerType === 'mouse' && nearest(e)
+    canvas.style.cursor = p ? 'pointer' : ''; say(p)
+    return
+  }
   const dx = e.clientX - from[0], dy = e.clientY - from[1]
   moved = Math.max(moved, Math.hypot(dx, dy))
   view = [from[2] + dx * 110 / size, tilt(from[3] - dy * 110 / size)]
@@ -74,11 +82,10 @@ canvas.onpointercancel = () => { dragging = false }
 canvas.onpointerup = e => {
   dragging = false
   if (moved > 5) return
-  const box = canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top
-  const near = places.filter(p => geoDistance(p.at, [-view[0], -view[1]]) < 1.5)
-    .map(p => [Math.hypot(projection(p.at)[0] - x, projection(p.at)[1] - y), p]).sort((a, b) => a[0] - b[0])[0]
-  if (near && near[0] < 18) choose(near[1])
+  const p = nearest(e)
+  if (p) choose(p)
 }
+canvas.onpointerleave = () => say()
 
 new ResizeObserver(() => {
   size = canvas.clientWidth
@@ -93,4 +100,4 @@ fetch('/world.json').then(r => r.json()).then(w => {
   land = {type: 'FeatureCollection', features: all.filter(f => !f.properties.v)}
   seen = {type: 'FeatureCollection', features: all.filter(f => f.properties.v)}
   draw(); wake()
-}).catch(() => { label.textContent = 'The map didn’t load, but the full list is here.' })
+}).catch(() => { label.textContent = 'The map didn’t load. Try refreshing the page.' })
