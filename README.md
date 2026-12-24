@@ -1,6 +1,6 @@
 # Fiona Shand
 
-[**fionashand.dev**](https://fionashand.dev) · My engineering portfolio, including my work at Optum, AI Snackables, the Claude FDE Residency and personal projects.
+[**fionashand.dev**](https://fionashand.dev) · My engineering portfolio, including my work at Optum, AI Snackables, the Anthropic FDE Residency and personal projects.
 
 
 ## How it works
