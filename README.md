@@ -21,4 +21,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open http://127.0.0.1:8000/ so root-relative links resolve. Keep the assets in `dist/` when rebuilding. The generator writes only the HTML pages.
 
-The live site is hosted separately. Pushing to this repository does not deploy changes.
+## Deployment
+
+Cloudflare publishes `dist/` whenever `main` changes, using the settings in `wrangler.jsonc`. Run `build.py` and commit the result before pushing.

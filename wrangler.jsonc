@@ -1,0 +1,8 @@
+{
+  // Cloudflare Worker settings: publish the finished pages in dist/ as they are.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./dist" }
+}
